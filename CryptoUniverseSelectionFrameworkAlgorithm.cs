@@ -25,7 +25,7 @@ namespace QuantConnect.Algorithm.CSharp
     /// <summary>
     /// Example algorithm using the custom data type as a source of alpha
     /// </summary>
-    public class CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm : QCAlgorithm
+    public class CryptoUniverseSelectionFrameworkAlgorithm : QCAlgorithm
     {
         /// <summary>
         /// Initialise the data and resolution required, as well as the cash and start-end dates for your algorithm. All algorithms must be initialized.
@@ -43,13 +43,13 @@ namespace QuantConnect.Algorithm.CSharp
 
             // Data ADDED via universe selection is added with Daily resolution.
             UniverseSettings.Resolution = Resolution.Daily;
-            // Add universe selection of cryptos based on coarse fundamentals
-            AddUniverseSelection(new CryptoCoarseFundamentalUniverseSelectionModel(Market.Coinbase, UniverseSettings, UniverseSelectionFilter));
+            // Add universe selection of cryptos based on daily price and volume data
+            AddUniverseSelection(new CryptoUniverseSelectionModel(Market.Coinbase, UniverseSettings, UniverseSelectionFilter));
         }
 
-        private IEnumerable<Symbol> UniverseSelectionFilter(IEnumerable<CryptoUniverse> cryptoCoarse)
+        private IEnumerable<Symbol> UniverseSelectionFilter(IEnumerable<CryptoUniverse> data)
         {
-            return (from datum in cryptoCoarse
+            return (from datum in data
                 where datum.Volume >= 100m && datum.VolumeInUsd > 10000m
                 orderby datum.VolumeInUsd descending
                 select datum.Symbol).Take(10);

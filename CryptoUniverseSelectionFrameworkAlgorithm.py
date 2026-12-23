@@ -16,7 +16,7 @@ from AlgorithmImports import *
 ### <summary>
 ### Example algorithm using the custom data type as a source of alpha
 ### </summary>
-class CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm(QCAlgorithm):
+class CryptoUniverseSelectionFrameworkAlgorithm(QCAlgorithm):
     def initialize(self):
         ''' Initialise the data and resolution required, as well as the cash and start-end dates for your algorithm. All algorithms must initialized. '''
 
@@ -31,15 +31,15 @@ class CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm(QCAlgorithm):
 
         # Data ADDED via universe selection is added with Daily resolution.
         self.universe_settings.resolution = Resolution.DAILY
-        # Add universe selection of cryptos based on coarse fundamentals
-        self.add_universe_selection(CryptoCoarseFundamentalUniverseSelectionModel(Market.COINBASE, self.universe_settings, self._universe_selection_filter))
+        # Add universe selection of cryptos based on daily price and volume data
+        self.add_universe_selection(CryptoUniverseSelectionModel(Market.COINBASE, self.universe_settings, self._universe_selection_filter))
 
-    def _universe_selection_filter(self, crypto_coarse):
+    def _universe_selection_filter(self, data):
         ''' Selected the securities
         
-        :param List of CryptoUniverse crypto_coarse: List of CryptoUniverse
+        :param List of CryptoUniverse data: List of CryptoUniverse
         :return: List of Symbol objects '''
-        filtered = [datum for datum in crypto_coarse
+        filtered = [datum for datum in data
                 if datum.volume >= 100 
                 and datum.volume_in_usd > 10000]
         sorted_by_volume_in_usd = sorted(filtered, key=lambda datum: datum.volume_in_usd, reverse=True)[:10]

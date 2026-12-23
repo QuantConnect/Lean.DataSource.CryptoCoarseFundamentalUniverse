@@ -21,8 +21,8 @@
     <None Remove="DataProcessing\**" />
     <Compile Remove="CryptoCoarseFundamentalUniverseSelectionAlgorithm.cs" />
     <None Remove="CryptoCoarseFundamentalUniverseSelectionAlgorithm.py" />
-    <Compile Remove="CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm.cs" />
-    <None Remove="CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm.py" />
+    <Compile Remove="CryptoUniverseSelectionFrameworkAlgorithm.cs" />
+    <None Remove="CryptoUniverseSelectionFrameworkAlgorithm.py" />
     <None Remove=".gitignore" />
   </ItemGroup>
 </Project>

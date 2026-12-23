@@ -6,8 +6,8 @@
   <ItemGroup>
     <Compile Include="..\CryptoCoarseFundamentalUniverseSelectionAlgorithm.cs" Link="CryptoCoarseFundamentalUniverseSelectionAlgorithm.cs" />
     <Content Include="..\CryptoCoarseFundamentalUniverseSelectionAlgorithm.py" Link="CryptoCoarseFundamentalUniverseSelectionAlgorithm.py" />
-    <Compile Include="..\CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm.cs" Link="CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm.cs" />
-    <Content Include="..\CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm.py" Link="CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm.py" />
+    <Compile Include="..\CryptoUniverseSelectionFrameworkAlgorithm.cs" Link="CryptoUniverseSelectionFrameworkAlgorithm.cs" />
+    <Content Include="..\CryptoUniverseSelectionFrameworkAlgorithm.py" Link="CryptoUniverseSelectionFrameworkAlgorithm.py" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="4.2.2" />
