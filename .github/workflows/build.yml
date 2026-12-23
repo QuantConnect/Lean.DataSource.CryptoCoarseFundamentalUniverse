@@ -6,17 +6,23 @@ on:
   pull_request:
     branches: [master]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ubuntu-20.04
+    runs-on: self-hosted
     container:
         image: quantconnect/lean:foundation
+        options: --cpus 12 --memory 12g
     steps:
-      - uses: actions/checkout@v2
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Checkout Lean Same Branch
         id: lean-same-branch
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         continue-on-error: true
         with:
           ref: ${{ github.ref }}
@@ -25,7 +31,7 @@ jobs:
 
       - name: Checkout Lean Master
         if: steps.lean-same-branch.outcome != 'success'
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
           repository: QuantConnect/Lean
           path: Lean
@@ -33,11 +39,12 @@ jobs:
       - name: Move Lean
         run: mv Lean ../Lean
 
-      - name: BuildDataSource
-        run: dotnet build ./QuantConnect.DataSource.csproj /p:Configuration=Release /v:quiet /p:WarningLevel=1
+      - name: Run build and tests
+        run: |
+          # BuildDataSource
+          dotnet build ./QuantConnect.DataSource.csproj /p:Configuration=Release /v:quiet /p:WarningLevel=1 && \
+          # BuildTests
+          dotnet build ./tests/Tests.csproj /p:Configuration=Release /v:quiet /p:WarningLevel=1 && \
+          # Run Tests
+          dotnet test ./tests/bin/Release/net10.0/Tests.dll
 
-      - name: BuildTests
-        run: dotnet build ./tests/Tests.csproj /p:Configuration=Release /v:quiet /p:WarningLevel=1
-
-      - name: Run Tests
-        run: dotnet test ./tests/bin/Release/net6.0/Tests.dll
