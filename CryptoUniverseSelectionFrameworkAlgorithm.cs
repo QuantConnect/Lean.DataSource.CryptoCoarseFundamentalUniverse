@@ -44,7 +44,7 @@ namespace QuantConnect.Algorithm.CSharp
             // Data ADDED via universe selection is added with Daily resolution.
             UniverseSettings.Resolution = Resolution.Daily;
             // Add universe selection of cryptos based on daily price and volume data
-            AddUniverseSelection(new CryptoUniverseSelectionModel(Market.Coinbase, UniverseSettings, UniverseSelectionFilter));
+            AddUniverseSelection(new CryptoUniverseSelectionModel(Market.Coinbase, UniverseSelectionFilter));
         }
 
         private IEnumerable<Symbol> UniverseSelectionFilter(IEnumerable<CryptoUniverse> data)

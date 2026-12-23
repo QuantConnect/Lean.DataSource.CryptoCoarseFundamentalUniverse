@@ -32,7 +32,7 @@ class CryptoUniverseSelectionFrameworkAlgorithm(QCAlgorithm):
         # Data ADDED via universe selection is added with Daily resolution.
         self.universe_settings.resolution = Resolution.DAILY
         # Add universe selection of cryptos based on daily price and volume data
-        self.add_universe_selection(CryptoUniverseSelectionModel(Market.COINBASE, self.universe_settings, self._universe_selection_filter))
+        self.add_universe_selection(CryptoUniverseSelectionModel(Market.COINBASE, self._universe_selection_filter))
 
     def _universe_selection_filter(self, data):
         ''' Selected the securities
