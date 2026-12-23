@@ -14,11 +14,9 @@
  *
 */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using QuantConnect.Brokerages;
-using QuantConnect.Data;
 using QuantConnect.Data.UniverseSelection;
 using QuantConnect.DataSource;
 
@@ -38,21 +36,18 @@ namespace QuantConnect.Algorithm.CSharp
             SetEndDate(2020, 6, 5);
             SetCash(100000);
 
-            SetBrokerageModel(BrokerageName.GDAX, AccountType.Cash);
+            SetBrokerageModel(BrokerageName.Coinbase, AccountType.Cash);
 
-            // Warm up the security with the last known price to avoid conversion error
-            SetSecurityInitializer(security => security.SetMarketPrice(GetLastKnownPrice(security)));
-            
+            // Seed the price of each new security with its last known price to avoid conversion errors
+            Settings.SeedInitialPrices = true;
+
             // Data ADDED via universe selection is added with Daily resolution.
             UniverseSettings.Resolution = Resolution.Daily;
             // Add universe selection of cryptos based on coarse fundamentals
-            AddUniverseSelection(new CoinbaseCoarseFundamentalUniverseSelectionModel(UniverseSettings));
-
-            // Alternatively, we can define the selector function in the algorithm class:
-            //AddUniverseSelection(new CryptoCoarseFundamentalUniverseSelectionModel(Market.GDAX, UniverseSettings, UniverseSelectionFilter));
+            AddUniverseSelection(new CryptoCoarseFundamentalUniverseSelectionModel(Market.Coinbase, UniverseSettings, UniverseSelectionFilter));
         }
 
-        private IEnumerable<Symbol> UniverseSelectionFilter(IEnumerable<CryptoCoarseFundamental> cryptoCoarse)
+        private IEnumerable<Symbol> UniverseSelectionFilter(IEnumerable<CryptoUniverse> cryptoCoarse)
         {
             return (from datum in cryptoCoarse
                 where datum.Volume >= 100m && datum.VolumeInUsd > 10000m
@@ -67,21 +62,6 @@ namespace QuantConnect.Algorithm.CSharp
         public override void OnSecuritiesChanged(SecurityChanges changes)
         {
             Log(changes.ToString());
-        }
-    }
-
-    public class CoinbaseCoarseFundamentalUniverseSelectionModel : CryptoCoarseFundamentalUniverseSelectionModel
-    {
-        public CoinbaseCoarseFundamentalUniverseSelectionModel(UniverseSettings universeSettings)
-            : base(Market.GDAX, universeSettings)        
-        {}
-
-        public override IEnumerable<Symbol> Selector(IEnumerable<CryptoCoarseFundamental> cryptoCoarse)
-        {
-            return cryptoCoarse.Where(x => x.Volume >= 100 && x.VolumeInUsd > 10000)
-                               .OrderByDescending(x => x.VolumeInUsd)
-                               .Take(10)
-                               .Select(x => x.Symbol);
         }
     }
 }

@@ -16,9 +16,7 @@ from AlgorithmImports import *
 ### <summary>
 ### Example algorithm using the custom data type as a source of alpha
 ### </summary>
-class CryptoCoarseFundamentalUniverseSelectionAlgorithm(QCAlgorithm): 
-    
-
+class CryptoCoarseFundamentalUniverseSelectionFrameworkAlgorithm(QCAlgorithm):
     def initialize(self):
         ''' Initialise the data and resolution required, as well as the cash and start-end dates for your algorithm. All algorithms must initialized. '''
 
@@ -26,24 +24,20 @@ class CryptoCoarseFundamentalUniverseSelectionAlgorithm(QCAlgorithm):
         self.set_end_date(2020, 6, 5)
         self.set_cash(100000)
         
-        self.set_brokerage_model(BrokerageName.BITFINEX, AccountType.CASH)
+        self.set_brokerage_model(BrokerageName.COINBASE, AccountType.CASH)
         
-        # Warm up the security with the last known price to avoid conversion error
-        self.set_security_initializer(lambda security: security.set_market_price(self.get_last_known_price(security)));
+        # Seed the price of each new security with its last known price to avoid conversion errors
+        self.settings.seed_initial_prices = True
 
         # Data ADDED via universe selection is added with Daily resolution.
         self.universe_settings.resolution = Resolution.DAILY
         # Add universe selection of cryptos based on coarse fundamentals
-        self.add_universe_selection(CoinbaseCoarseFundamentalUniverseSelectionModel(self.universe_settings))
-
-        # Alternatively, we can define the selector function in the algorithm class:
-        #self.add_universe_selection(CryptoCoarseFundamentalUniverseSelectionModel(Market.GDAX, self.universe_settings, self._universe_selection_filter))
-        
+        self.add_universe_selection(CryptoCoarseFundamentalUniverseSelectionModel(Market.COINBASE, self.universe_settings, self._universe_selection_filter))
 
     def _universe_selection_filter(self, crypto_coarse):
         ''' Selected the securities
         
-        :param List of CryptoCoarseFundamentalUniverse crypto_coarse: List of CryptoCoarseFundamentalUniverse
+        :param List of CryptoUniverse crypto_coarse: List of CryptoUniverse
         :return: List of Symbol objects '''
         filtered = [datum for datum in crypto_coarse
                 if datum.volume >= 100 
@@ -58,15 +52,3 @@ class CryptoCoarseFundamentalUniverseSelectionAlgorithm(QCAlgorithm):
         :param SecurityChanges changes: Security additions/removals for this time step
         '''
         self.log(str(changes))
-
-
-class CoinbaseCoarseFundamentalUniverseSelectionModel(CryptoCoarseFundamentalUniverseSelectionModel):
-
-    def __init__(self, universe_settings):
-        def selector(crypto_coarse):
-            filtered = [datum for datum in crypto_coarse
-                if datum.volume >= 100 
-                and datum.volume_in_usd > 10000]
-            sorted_by_volume_in_usd = sorted(filtered, key=lambda datum: datum.volume_in_usd, reverse=True)[:10]
-            return [datum.symbol for datum in sorted_by_volume_in_usd]
-        super().__init__(Market.GDAX, universe_settings, selector)

@@ -29,10 +29,10 @@ namespace QuantConnect.Data.UniverseSelection
     {
         private readonly string _market;
         private readonly UniverseSettings _universeSettings;
-        private readonly Func<IEnumerable<CryptoCoarseFundamental>, IEnumerable<Symbol>> _selector;
-        private CryptoCoarseFundamentalUniverse _universe;
+        private readonly Func<IEnumerable<CryptoUniverse>, IEnumerable<Symbol>> _selector;
+        private CryptoUniverseFactory _universe;
         
-        public virtual IEnumerable<Symbol> Selector(IEnumerable<CryptoCoarseFundamental> data)
+        public virtual IEnumerable<Symbol> Selector(IEnumerable<CryptoUniverse> data)
         {
             if (_selector != null)
             {
@@ -50,7 +50,7 @@ namespace QuantConnect.Data.UniverseSelection
         public CryptoCoarseFundamentalUniverseSelectionModel(
             string market, 
             UniverseSettings universeSettings, 
-            Func<IEnumerable<CryptoCoarseFundamental>, IEnumerable<Symbol>> selector)
+            Func<IEnumerable<CryptoUniverse>, IEnumerable<Symbol>> selector)
         {
             _market = market;
             _universeSettings = universeSettings;
@@ -67,7 +67,7 @@ namespace QuantConnect.Data.UniverseSelection
             string market, 
             UniverseSettings universeSettings, 
             PyObject selector)
-            : this(market, universeSettings, selector.ConvertPythonUniverseFilterFunction<CryptoCoarseFundamental>())
+            : this(market, universeSettings, selector.ConvertPythonUniverseFilterFunction<CryptoUniverse>())
         {
         }
 
@@ -79,7 +79,7 @@ namespace QuantConnect.Data.UniverseSelection
         public CryptoCoarseFundamentalUniverseSelectionModel(
             string market, 
             UniverseSettings universeSettings)
-            : this(market, universeSettings, default(Func<IEnumerable<CryptoCoarseFundamental>, IEnumerable<Symbol>>))
+            : this(market, universeSettings, default(Func<IEnumerable<CryptoUniverse>, IEnumerable<Symbol>>))
         {
         }
 
@@ -90,7 +90,7 @@ namespace QuantConnect.Data.UniverseSelection
         /// <returns>The universe defined by this model</returns>
         public override IEnumerable<Universe> CreateUniverses(QCAlgorithm algorithm)
         {
-            _universe ??= new CryptoCoarseFundamentalUniverse(_market, _universeSettings, Selector);
+            _universe ??= new CryptoUniverseFactory(_market, _universeSettings, Selector);
             return new[] { _universe };
         }
     }
