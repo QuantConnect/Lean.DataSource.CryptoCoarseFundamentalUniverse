@@ -30,6 +30,7 @@ namespace QuantConnect.Data.UniverseSelection
         private readonly string _market;
         private readonly UniverseSettings _universeSettings;
         private readonly Func<IEnumerable<CryptoUniverse>, IEnumerable<Symbol>> _selector;
+        private Universe _universe;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CryptoUniverseSelectionModel"/> class
@@ -79,8 +80,9 @@ namespace QuantConnect.Data.UniverseSelection
         /// <returns>The universe defined by this model</returns>
         public override IEnumerable<Universe> CreateUniverses(QCAlgorithm algorithm)
         {
-            var universeSettings = _universeSettings ?? algorithm.UniverseSettings;
-            yield return new CryptoUniverseFactory(_market, universeSettings, data => Select(algorithm, data));
+            // The framework disposes of a universe once this method stops returning it, so keep the same one across refreshes
+            _universe ??= new CryptoUniverseFactory(_market, _universeSettings ?? algorithm.UniverseSettings, data => Select(algorithm, data));
+            return new[] { _universe };
         }
 
         /// <summary>
